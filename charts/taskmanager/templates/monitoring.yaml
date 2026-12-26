@@ -32,11 +32,11 @@ spec:
     - name: taskmanager
       rules:
         - alert: ServiceDown
-          expr: up{namespace="{{ .Release.Namespace }}", service=~".+-service"} == 0
+          expr: kube_deployment_status_replicas_available{namespace="{{ .Release.Namespace }}"} == 0
           for: 1m
           labels: { severity: critical }
           annotations:
-            summary: "{{ "{{ $labels.service }}" }} est indisponible"
+            summary: "Le déploiement {{ "{{ $labels.deployment }}" }} est indisponible (aucun pod prêt)"
         - alert: HighErrorRate
           expr: sum(rate(http_requests_total{status=~"5.."}[5m])) / sum(rate(http_requests_total[5m])) > 0.05
           for: 2m
