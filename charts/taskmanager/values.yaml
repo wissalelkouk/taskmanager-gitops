@@ -45,6 +45,6 @@ mongo:
   image: mongo:7
   storage: 1Gi
 monitoring:
-  enabled: false # ServiceMonitor + PrometheusRule (nécessite kube-prometheus-stack)
+  enabled: true # ServiceMonitor + PrometheusRule (nécessite kube-prometheus-stack)
   namespace: monitoring
   releaseLabel: monitoring # = nom de la release Helm de kube-prometheus-stack
