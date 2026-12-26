@@ -1,0 +1,52 @@
+{{- if .Values.monitoring.enabled }}
+{{- range $name, $svc := .Values.services }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Values.monitoring.namespace }}
+  labels:
+    release: {{ $.Values.monitoring.releaseLabel }}
+spec:
+  namespaceSelector:
+    matchNames: [{{ $.Release.Namespace }}]
+  selector:
+    matchLabels:
+      app: {{ $name }}
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+{{- end }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: taskmanager-alerts
+  namespace: {{ .Values.monitoring.namespace }}
+  labels:
+    release: {{ .Values.monitoring.releaseLabel }}
+spec:
+  groups:
+    - name: taskmanager
+      rules:
+        - alert: ServiceDown
+          expr: up{namespace="{{ .Release.Namespace }}", service=~".+-service"} == 0
+          for: 1m
+          labels: { severity: critical }
+          annotations:
+            summary: "{{ "{{ $labels.service }}" }} est indisponible"
+        - alert: HighErrorRate
+          expr: sum(rate(http_requests_total{status=~"5.."}[5m])) / sum(rate(http_requests_total[5m])) > 0.05
+          for: 2m
+          labels: { severity: warning }
+          annotations:
+            summary: "Taux d'erreurs 5xx supérieur à 5 %"
+        - alert: PodRestartingOften
+          expr: increase(kube_pod_container_status_restarts_total{namespace="{{ .Release.Namespace }}"}[15m]) > 3
+          for: 1m
+          labels: { severity: warning }
+          annotations:
+            summary: "Le pod {{ "{{ $labels.pod }}" }} redémarre en boucle"
+{{- end }}

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: taskmanager
+description: Chart Helm de l'application TaskManager (3 microservices + bases de données)
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

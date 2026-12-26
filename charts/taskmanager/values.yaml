@@ -1,0 +1,56 @@
+# Le pipeline CI modifie uniquement image.tag (commit de ci-bot)
+image:
+  registry: ghcr.io/wissalelkouk
+  tag: latest
+  pullPolicy: IfNotPresent
+
+resources:
+  requests: { cpu: 50m, memory: 64Mi }
+  limits:   { cpu: 200m, memory: 160Mi }
+
+services:
+  user-service:
+    replicas: 2
+    port: 3000
+    ingressPath: /api/users
+    env:
+      PORT: "3000"
+  task-service:
+    replicas: 2
+    port: 3000
+    ingressPath: /api/tasks
+    env:
+      PORT: "3000"
+      NOTIFICATION_URL: http://notification-service
+  notification-service:
+    replicas: 1
+    port: 3000
+    ingressPath: /api/notifications
+    env:
+      PORT: "3000"
+
+# ⚠ Valeurs de DÉMO. En production : Sealed Secrets / External Secrets / Vault.
+secrets:
+  jwtSecret: change-me-demo-secret
+  databaseUrl: postgres://app:app@postgres:5432/users
+  mongoUrl: mongodb://mongo:27017/tasks
+  postgresPassword: app
+
+ingress:
+  enabled: true
+  className: nginx
+  host: ""          # vide = toutes les requêtes ; ex. taskmanager.local
+
+postgres:
+  enabled: true
+  image: postgres:16-alpine
+  storage: 1Gi
+mongo:
+  enabled: true
+  image: mongo:7
+  storage: 1Gi
+
+monitoring:
+  enabled: true                 # ServiceMonitor + PrometheusRule (nécessite kube-prometheus-stack)
+  namespace: monitoring
+  releaseLabel: monitoring      # = nom de la release Helm de kube-prometheus-stack

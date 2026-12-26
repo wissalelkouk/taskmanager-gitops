@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: taskmanager
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/wissalelkouk/taskmanager-gitops.git
+    targetRevision: main
+    path: charts/taskmanager
+    helm:
+      valueFiles: [values.yaml]
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: app
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - SkipDryRunOnMissingResource=true   # ServiceMonitor/PrometheusRule : CRD installées par kube-prometheus-stack
