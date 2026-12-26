@@ -8,13 +8,13 @@ resources:
   limits: {cpu: 200m, memory: 160Mi}
 services:
   user-service:
-    replicas: 2
+    replicas: 1
     port: 3000
     ingressPath: /api/users
     env:
       PORT: "3000"
   task-service:
-    replicas: 2
+    replicas: 1
     port: 3000
     ingressPath: /api/tasks
     env:
@@ -34,7 +34,7 @@ secrets:
   postgresPassword: app
 ingress:
   enabled: true
-  className: nginx
+  className: traefik
   host: "" # vide = toutes les requêtes ; ex. taskmanager.local
 postgres:
   enabled: true
@@ -45,6 +45,6 @@ mongo:
   image: mongo:7
   storage: 1Gi
 monitoring:
-  enabled: true # ServiceMonitor + PrometheusRule (nécessite kube-prometheus-stack)
+  enabled: false # ServiceMonitor + PrometheusRule (nécessite kube-prometheus-stack)
   namespace: monitoring
   releaseLabel: monitoring # = nom de la release Helm de kube-prometheus-stack
