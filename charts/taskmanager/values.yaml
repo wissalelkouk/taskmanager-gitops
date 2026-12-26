@@ -8,7 +8,7 @@ resources:
   limits: {cpu: 200m, memory: 160Mi}
 services:
   user-service:
-    replicas: 1
+    replicas: 2
     port: 3000
     ingressPath: /api/users
     env:
