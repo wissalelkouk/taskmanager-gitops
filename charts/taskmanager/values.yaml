@@ -1,7 +1,7 @@
 # Le pipeline CI modifie uniquement image.tag (commit de ci-bot)
 image:
   registry: ghcr.io/wissalelkouk
-  tag: f180c9aad3acbdf705396241f764d3ae86ccf6cb
+  tag: 86ce9522e90c241cd874b1a7b0a7704d5fdb53a1
   pullPolicy: IfNotPresent
 resources:
   requests: {cpu: 50m, memory: 64Mi}
