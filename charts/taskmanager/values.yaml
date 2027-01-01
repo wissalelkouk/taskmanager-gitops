@@ -27,6 +27,12 @@ services:
     env:
       PORT: "3000"
 # ⚠ Valeurs de DÉMO. En production : Sealed Secrets / External Secrets / Vault.
+  frontend:
+    replicas: 1
+    port: 3000
+    ingressPath: /
+    env:
+      PORT: "3000"
 secrets:
   jwtSecret: change-me-demo-secret
   databaseUrl: postgres://app:app@postgres:5432/users
